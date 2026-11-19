@@ -11,9 +11,7 @@ NoNewPrivileges=true
 EnvironmentFile=/etc/vaultwarden/vaultwarden.env
 ExecStart=/usr/bin/vaultwarden
 Restart=on-failure
-RestartSec=10s
-StartLimitIntervalSec=60
-StartLimitBurst=3
+RestartSec=5s
 LimitNOFILE=65536
 LimitNPROC=128
 

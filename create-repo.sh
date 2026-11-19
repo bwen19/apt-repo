@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
-
 set -ex
 
-# Debian Packages
+# Create repo
 [ -d repo ] || mkdir repo
 for dir in conf db dists pool; do
   [ -d "repo/$dir" ] || mkdir "repo/$dir"
 done
+
+cp README.md ./repo
+[ -f repo/.nojekyll ] || touch repo/.nojekyll
+
+[ -f repo/eruhini.sources ] || cat > repo/eruhini.sources <<- EOL
+Types: deb
+URIs: https://bwen19.github.io/apt-repo
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/eruhini-archive-stable.gpg
+EOL
 
 [ -f repo/conf/distributions ] || cat > repo/conf/distributions <<- EOL
 Origin: Eruhini
@@ -23,9 +33,6 @@ for deb_file in ./archive/*.deb; do
     [ -f "$deb_file" ] || continue
     reprepro -b repo includedeb stable "$deb_file"
 done
-
-[ -f repo/eruhini.sources ] || cp eruhini.sources ./repo
-[ -f repo/.nojekyll ] || cp .nojekyll ./repo
 
 # Update html
 XRAY_VERSION=$(reprepro -b repo --list-format '${version}\n' list stable xray)

@@ -2,35 +2,15 @@ name: Generate Debian APT Repo
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "15 8 * * 1"
-
-permissions:
-  contents: write
 
 jobs:
-  Build-Repo:
+  Generate-repo:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repostory
         uses: actions/checkout@v7
-
-      - name: Check gh-pages branch
-        id: check_gh_pages
-        run: |
-          gh_pages_ref=$(git ls-remote --heads origin refs/heads/gh-pages)
-          if [ -n "$gh_pages_ref" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout apt repo
-        if: steps.check_gh_pages.outputs.exists == 'true'
-        uses: actions/checkout@v7
-        with:
-          ref: gh-pages
-          path: repo
 
       - name: Install reprepro gpg
         run: |
@@ -60,7 +40,7 @@ jobs:
         run: |
           cat create-repo.sh | sed "s/THE_REAL_GPG_PUBLIC_KEY_ID/${{ steps.import_gpg.outputs.keyid }}/g" > /tmp/create-repo-temp.sh
           bash -c "$(cat /tmp/create-repo-temp.sh)"
-          [ -f repo/eruhini-archive-stable.gpg ] || gpg --export ${{ steps.import_gpg.outputs.keyid }} > repo/eruhini-archive-stable.gpg
+          gpg --export ${{ steps.import_gpg.outputs.keyid }} > repo/eruhini-archive-stable.gpg
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

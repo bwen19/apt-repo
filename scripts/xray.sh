@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-
 set -e
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
 src_dir="packages/xray"
 work_dir="xray"
+[ -d archive ] || mkdir archive
 [ -d "$work_dir" ] || mkdir "$work_dir"
 trap 'rm -rf "$work_dir"' EXIT
 
 version_file="$work_dir/releases_latest"
 if ! curl -fsSL "https://api.github.com/repos/XTLS/Xray-core/releases/latest" -o "$version_file"; then
     echo "Error: Cannot get latest version of xray!"
-    exit 1
+    exit 0
 fi
 
 remote_version=$(jq -r '.tag_name | strings' "$version_file")
@@ -35,7 +35,6 @@ if [ -z "$local_version" ] || dpkg --compare-versions "$remote_version" gt "$loc
     unzip -q "$xray_file" -d "$work_dir"
     chmod +x "$work_dir/xray"
 
-    [ -d archive ] || mkdir archive
     yaml_file="$work_dir/xray.yaml"
     cat "$src_dir/xray.yaml" | sed "s/REAL_VERSION/$remote_version/g" | tee "$yaml_file"
     nfpm package --packager deb --config "$yaml_file" --target ./archive/xray_${remote_version}_amd64.deb
